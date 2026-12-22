@@ -15,6 +15,8 @@ _As a [user role], I want [feature/goal], so that [reason]._
 
 # Smart Clinic User Stories
 
+## Admin User Stories
+
 ---
 ### Admin: Log into the portal
 
@@ -94,6 +96,8 @@ _As an admin, I want to run a stored procedure in the MySQL CLI to get the numbe
 **Story Points:** 2
 **Notes:**
 - Months with no appointments can show a total of 0 or be left out.
+
+## Patient User Stories
 
 ---
 ### Patient: View doctors without logging in
@@ -190,6 +194,8 @@ _As a patient, I want to view my upcoming appointments, so that I can prepare ac
 **Story Points:** 2
 **Notes:**
 - Show a friendly message when there are no upcoming appointments.
+
+## Doctor User Stories
 
 ---
 ### Doctor: Log into the portal
