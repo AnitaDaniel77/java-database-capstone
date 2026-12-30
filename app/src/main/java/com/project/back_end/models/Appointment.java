@@ -1,72 +1,94 @@
-package com.project.back_end.models;
+package com.project.back_end.models; // lives in the models package
 
-public class Appointment {
+import jakarta.persistence.Entity; // marks the class as a table
+import jakarta.persistence.GeneratedValue; // lets the database create the id
+import jakarta.persistence.GenerationType; // the id strategy options
+import jakarta.persistence.Id; // marks the primary key
+import jakarta.persistence.ManyToOne; // many appointments link to one doctor or patient
+import jakarta.persistence.Transient; // not saved as a column
+import jakarta.validation.constraints.Future; // must be later than now
+import jakarta.validation.constraints.NotNull; // field must have a value
+import java.time.LocalDate; // date only
+import java.time.LocalDateTime; // date and time
+import java.time.LocalTime; // time only
 
-  // @Entity annotation:
-//    - Marks the class as a JPA entity, meaning it represents a table in the database.
-//    - Required for persistence frameworks (e.g., Hibernate) to map the class to a database table.
+@Entity // this class becomes the appointment table
+public class Appointment { // a booking between a doctor and a patient
 
-// 1. 'id' field:
-//    - Type: private Long
-//    - Description:
-//      - Represents the unique identifier for each appointment.
-//      - The @Id annotation marks it as the primary key.
-//      - The @GeneratedValue(strategy = GenerationType.IDENTITY) annotation auto-generates the ID value when a new record is inserted into the database.
+    @Id // primary key
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // MySQL AUTO_INCREMENT
+    private Long id; // unique appointment number
 
-// 2. 'doctor' field:
-//    - Type: private Doctor
-//    - Description:
-//      - Represents the doctor assigned to this appointment.
-//      - The @ManyToOne annotation defines the relationship, indicating many appointments can be linked to one doctor.
-//      - The @NotNull annotation ensures that an appointment must be associated with a doctor when created.
+    @ManyToOne // adds a doctor_id foreign key column
+    @NotNull(message = "doctor cannot be null") // every booking needs a doctor
+    private Doctor doctor; // the doctor seeing the patient
 
-// 3. 'patient' field:
-//    - Type: private Patient
-//    - Description:
-//      - Represents the patient assigned to this appointment.
-//      - The @ManyToOne annotation defines the relationship, indicating many appointments can be linked to one patient.
-//      - The @NotNull annotation ensures that an appointment must be associated with a patient when created.
+    @ManyToOne // adds a patient_id foreign key column
+    @NotNull(message = "patient cannot be null") // every booking needs a patient
+    private Patient patient; // the patient being seen
 
-// 4. 'appointmentTime' field:
-//    - Type: private LocalDateTime
-//    - Description:
-//      - Represents the date and time when the appointment is scheduled to occur.
-//      - The @Future annotation ensures that the appointment time is always in the future when the appointment is created.
-//      - It uses LocalDateTime, which includes both the date and time for the appointment.
+    @NotNull(message = "appointment time cannot be null") // a time is required
+    @Future(message = "Appointment time must be in the future") // no booking in the past
+    private LocalDateTime appointmentTime; // start date and time
 
-// 5. 'status' field:
-//    - Type: private int
-//    - Description:
-//      - Represents the current status of the appointment. It is an integer where:
-//        - 0 means the appointment is scheduled.
-//        - 1 means the appointment has been completed.
-//      - The @NotNull annotation ensures that the status field is not null.
+    @NotNull(message = "status cannot be null") // status is required
+    private int status; // 0 = Scheduled, 1 = Completed
 
-// 6. 'getEndTime' method:
-//    - Type: private LocalDateTime
-//    - Description:
-//      - This method is a transient field (not persisted in the database).
-//      - It calculates the end time of the appointment by adding one hour to the start time (appointmentTime).
-//      - It is used to get an estimated appointment end time for display purposes.
+    public Appointment() { // empty constructor JPA needs
+    }
 
-// 7. 'getAppointmentDate' method:
-//    - Type: private LocalDate
-//    - Description:
-//      - This method extracts only the date part from the appointmentTime field.
-//      - It returns a LocalDate object representing just the date (without the time) of the scheduled appointment.
+    @Transient // worked out in code, never stored
+    public LocalDateTime getEndTime() { // when the appointment finishes
+        return appointmentTime.plusHours(1); // every booking lasts one hour
+    }
 
-// 8. 'getAppointmentTimeOnly' method:
-//    - Type: private LocalTime
-//    - Description:
-//      - This method extracts only the time part from the appointmentTime field.
-//      - It returns a LocalTime object representing just the time (without the date) of the scheduled appointment.
+    @Transient // worked out in code, never stored
+    public LocalDate getAppointmentDate() { // just the day
+        return appointmentTime.toLocalDate(); // drops the time part
+    }
 
-// 9. Constructor(s):
-//    - A no-argument constructor is implicitly provided by JPA for entity creation.
-//    - A parameterized constructor can be added as needed to initialize fields.
+    @Transient // worked out in code, never stored
+    public LocalTime getAppointmentTimeOnly() { // just the clock time
+        return appointmentTime.toLocalTime(); // drops the date part
+    }
 
-// 10. Getters and Setters:
-//    - Standard getter and setter methods are provided for accessing and modifying the fields: id, doctor, patient, appointmentTime, status, etc.
+    public Long getId() { // read the id
+        return id; // give back the id
+    }
 
+    public void setId(Long id) { // change the id
+        this.id = id; // store the new id
+    }
+
+    public Doctor getDoctor() { // read the doctor
+        return doctor; // give back the doctor
+    }
+
+    public void setDoctor(Doctor doctor) { // change the doctor
+        this.doctor = doctor; // store the new doctor
+    }
+
+    public Patient getPatient() { // read the patient
+        return patient; // give back the patient
+    }
+
+    public void setPatient(Patient patient) { // change the patient
+        this.patient = patient; // store the new patient
+    }
+
+    public LocalDateTime getAppointmentTime() { // read the start time
+        return appointmentTime; // give back the start time
+    }
+
+    public void setAppointmentTime(LocalDateTime appointmentTime) { // change the start time
+        this.appointmentTime = appointmentTime; // store the new start time
+    }
+
+    public int getStatus() { // read the status
+        return status; // give back the status
+    }
+
+    public void setStatus(int status) { // change the status
+        this.status = status; // store the new status
+    }
 }
-

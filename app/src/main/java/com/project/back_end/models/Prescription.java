@@ -1,56 +1,90 @@
-package com.project.back_end.models;
+package com.project.back_end.models; // lives in the models package
 
-public class Prescription {
+import jakarta.validation.constraints.NotNull; // field must have a value
+import jakarta.validation.constraints.Size; // length limits
+import org.springframework.data.annotation.Id; // MongoDB's _id field
+import org.springframework.data.mongodb.core.mapping.Document; // marks a MongoDB document
 
-  // @Document annotation:
-//    - Marks the class as a MongoDB document (a collection in MongoDB).
-//    - The collection name is specified as "prescriptions" to map this class to the "prescriptions" collection in MongoDB.
+@Document(collection = "prescriptions") // saved in the prescriptions collection
+public class Prescription { // medicine given during an appointment
 
-// 1. 'id' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the unique identifier for each prescription.
-//      - The @Id annotation marks it as the primary key in the MongoDB collection.
-//      - The id is of type String, which is commonly used for MongoDB's ObjectId as it stores IDs as strings in the database.
+    @Id // MongoDB creates this ObjectId
+    private String id; // text id, not a number
 
-// 2. 'patientName' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the name of the patient receiving the prescription.
-//      - The @NotNull annotation ensures that the patient name is required.
-//      - The @Size(min = 3, max = 100) annotation ensures that the name length is between 3 and 100 characters, ensuring a reasonable name length.
+    @NotNull(message = "patient name cannot be null") // name is required
+    @Size(min = 3, max = 100, message = "patient name must be 3 to 100 characters") // sensible name length
+    private String patientName; // copied in for quick reading
 
-// 3. 'appointmentId' field:
-//    - Type: private Long
-//    - Description:
-//      - Represents the ID of the associated appointment where the prescription was given.
-//      - The @NotNull annotation ensures that the appointment ID is required for the prescription.
+    @NotNull(message = "appointment id cannot be null") // must belong to an appointment
+    private Long appointmentId; // the MySQL appointment id
 
-// 4. 'medication' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the medication prescribed to the patient.
-//      - The @NotNull annotation ensures that the medication name is required.
-//      - The @Size(min = 3, max = 100) annotation ensures that the medication name is between 3 and 100 characters, which ensures meaningful medication names.
+    @NotNull(message = "medication cannot be null") // medicine is required
+    @Size(min = 3, max = 100, message = "medication must be 3 to 100 characters") // sensible name length
+    private String medication; // name of the medicine
 
-// 5. 'dosage' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the dosage information for the prescribed medication.
-//      - The @NotNull annotation ensures that the dosage information is provided.
+    @NotNull(message = "dosage cannot be null") // dosage is required
+    @Size(min = 3, max = 20, message = "dosage must be 3 to 20 characters") // like "500mg"
+    private String dosage; // how much to take
 
-// 6. 'doctorNotes' field:
-//    - Type: private String
-//    - Description:
-//      - Represents any additional notes or instructions from the doctor regarding the prescription.
-//      - The @Size(max = 200) annotation ensures that the doctor's notes do not exceed 200 characters, providing a reasonable limit for additional notes.
+    @Size(max = 200, message = "doctor notes must be at most 200 characters") // optional but capped
+    private String doctorNotes; // extra instructions
 
-// 7. Constructors:
-//    - The class includes a no-argument constructor (default constructor) and a parameterized constructor that initializes the fields: patientName, medication, dosage, doctorNotes, and appointmentId.
+    public Prescription() { // empty constructor Spring Data needs
+    }
 
-// 8. Getters and Setters:
-//    - Standard getter and setter methods are provided for all fields: id, patientName, medication, dosage, doctorNotes, and appointmentId.
-//    - These methods allow access and modification of the fields of the Prescription class.
+    public Prescription(String patientName, Long appointmentId, String medication, String dosage, String doctorNotes) { // quick way to build one
+        this.patientName = patientName; // store the patient name
+        this.appointmentId = appointmentId; // store the appointment link
+        this.medication = medication; // store the medicine
+        this.dosage = dosage; // store the dosage
+        this.doctorNotes = doctorNotes; // store the notes
+    }
 
+    public String getId() { // read the id
+        return id; // give back the id
+    }
 
+    public void setId(String id) { // change the id
+        this.id = id; // store the new id
+    }
+
+    public String getPatientName() { // read the patient name
+        return patientName; // give back the patient name
+    }
+
+    public void setPatientName(String patientName) { // change the patient name
+        this.patientName = patientName; // store the new patient name
+    }
+
+    public Long getAppointmentId() { // read the appointment id
+        return appointmentId; // give back the appointment id
+    }
+
+    public void setAppointmentId(Long appointmentId) { // change the appointment id
+        this.appointmentId = appointmentId; // store the new appointment id
+    }
+
+    public String getMedication() { // read the medicine
+        return medication; // give back the medicine
+    }
+
+    public void setMedication(String medication) { // change the medicine
+        this.medication = medication; // store the new medicine
+    }
+
+    public String getDosage() { // read the dosage
+        return dosage; // give back the dosage
+    }
+
+    public void setDosage(String dosage) { // change the dosage
+        this.dosage = dosage; // store the new dosage
+    }
+
+    public String getDoctorNotes() { // read the notes
+        return doctorNotes; // give back the notes
+    }
+
+    public void setDoctorNotes(String doctorNotes) { // change the notes
+        this.doctorNotes = doctorNotes; // store the new notes
+    }
 }

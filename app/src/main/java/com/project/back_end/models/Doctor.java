@@ -1,65 +1,104 @@
-package com.project.back_end.models;
+package com.project.back_end.models; // lives in the models package
 
-public class Doctor {
+import com.fasterxml.jackson.annotation.JsonProperty; // controls how a field shows in JSON
+import jakarta.persistence.ElementCollection; // stores a list in its own small table
+import jakarta.persistence.Entity; // marks the class as a table
+import jakarta.persistence.GeneratedValue; // lets the database create the id
+import jakarta.persistence.GenerationType; // the id strategy options
+import jakarta.persistence.Id; // marks the primary key
+import jakarta.validation.constraints.Email; // must look like an email
+import jakarta.validation.constraints.NotNull; // field must have a value
+import jakarta.validation.constraints.Pattern; // must match a pattern
+import jakarta.validation.constraints.Size; // length limits
+import java.util.List; // the List type
 
-// @Entity annotation:
-//    - Marks the class as a JPA entity, meaning it represents a table in the database.
-//    - Required for persistence frameworks (e.g., Hibernate) to map the class to a database table.
+@Entity // this class becomes the doctor table
+public class Doctor { // a healthcare provider
 
-// 1. 'id' field:
-//    - Type: private Long
-//    - Description:
-//      - Represents the unique identifier for each doctor.
-//      - The @Id annotation marks it as the primary key.
-//      - The @GeneratedValue(strategy = GenerationType.IDENTITY) annotation auto-generates the ID value when a new record is inserted into the database.
+    @Id // primary key
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // MySQL AUTO_INCREMENT
+    private Long id; // unique doctor number
 
-// 2. 'name' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the doctor's name.
-//      - The @NotNull annotation ensures that the doctor's name is required.
-//      - The @Size(min = 3, max = 100) annotation ensures that the name length is between 3 and 100 characters. 
-//      - Provides validation for correct input and user experience.
+    @NotNull(message = "name cannot be null") // name is required
+    @Size(min = 3, max = 100, message = "name must be 3 to 100 characters") // sensible name length
+    private String name; // full name
 
+    @NotNull(message = "specialty cannot be null") // specialty is required
+    @Size(min = 3, max = 50, message = "specialty must be 3 to 50 characters") // sensible specialty length
+    private String specialty; // for example Cardiology
 
-// 3. 'specialty' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the medical specialty of the doctor.
-//      - The @NotNull annotation ensures that a specialty must be provided.
-//      - The @Size(min = 3, max = 50) annotation ensures that the specialty name is between 3 and 50 characters long.
+    @NotNull(message = "email cannot be null") // email is required
+    @Email(message = "email must be valid") // checks the email format
+    private String email; // login and contact email
 
-// 4. 'email' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the doctor's email address.
-//      - The @NotNull annotation ensures that an email address is required.
-//      - The @Email annotation validates that the email address follows a valid email format (e.g., doctor@example.com).
+    @NotNull(message = "password cannot be null") // password is required
+    @Size(min = 6, message = "password must be at least 6 characters") // minimum length
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // never shown in responses
+    private String password; // login password
 
-// 5. 'password' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the doctor's password for login authentication.
-//      - The @NotNull annotation ensures that a password must be provided.
-//      - The @Size(min = 6) annotation ensures that the password must be at least 6 characters long.
-//      - The @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) annotation ensures that the password is not serialized in the response (hidden from the frontend).
+    @NotNull(message = "phone cannot be null") // phone is required
+    @Pattern(regexp = "\\d{10}", message = "Phone number must be 10 digits") // exactly 10 digits
+    private String phone; // contact number
 
-// 6. 'phone' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the doctor's phone number.
-//      - The @NotNull annotation ensures that a phone number must be provided.
-//      - The @Pattern(regexp = "^[0-9]{10}$") annotation validates that the phone number must be exactly 10 digits long.
+    @ElementCollection // saved in a separate doctor_available_times table
+    private List<String> availableTimes; // slots like "09:00-10:00"
 
-// 7. 'availableTimes' field:
-//    - Type: private List<String>
-//    - Description:
-//      - Represents the available times for the doctor in a list of time slots.
-//      - Each time slot is represented as a string (e.g., "09:00-10:00", "10:00-11:00").
-//      - The @ElementCollection annotation ensures that the list of time slots is stored as a separate collection in the database.
+    public Doctor() { // empty constructor JPA needs
+    }
 
-// 8. Getters and Setters:
-//    - Standard getter and setter methods are provided for all fields: id, name, specialty, email, password, phone, and availableTimes.
+    public Long getId() { // read the id
+        return id; // give back the id
+    }
 
+    public void setId(Long id) { // change the id
+        this.id = id; // store the new id
+    }
+
+    public String getName() { // read the name
+        return name; // give back the name
+    }
+
+    public void setName(String name) { // change the name
+        this.name = name; // store the new name
+    }
+
+    public String getSpecialty() { // read the specialty
+        return specialty; // give back the specialty
+    }
+
+    public void setSpecialty(String specialty) { // change the specialty
+        this.specialty = specialty; // store the new specialty
+    }
+
+    public String getEmail() { // read the email
+        return email; // give back the email
+    }
+
+    public void setEmail(String email) { // change the email
+        this.email = email; // store the new email
+    }
+
+    public String getPassword() { // read the password (inside the app only)
+        return password; // give back the password
+    }
+
+    public void setPassword(String password) { // change the password
+        this.password = password; // store the new password
+    }
+
+    public String getPhone() { // read the phone
+        return phone; // give back the phone
+    }
+
+    public void setPhone(String phone) { // change the phone
+        this.phone = phone; // store the new phone
+    }
+
+    public List<String> getAvailableTimes() { // read the time slots
+        return availableTimes; // give back the list
+    }
+
+    public void setAvailableTimes(List<String> availableTimes) { // change the time slots
+        this.availableTimes = availableTimes; // store the new list
+    }
 }
-
